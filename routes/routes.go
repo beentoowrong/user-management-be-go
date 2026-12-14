@@ -12,6 +12,7 @@ func SetupRouter() *gin.Engine {
 
 	// router register
 	router.POST("/api/register", controllers.Register)
+	router.POST("/api/login", controllers.Login)
 
 	return router
 }
