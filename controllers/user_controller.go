@@ -166,3 +166,38 @@ func UpdateUser(c *gin.Context) {
 		},
 	})
 }
+
+func DeleteUser(c *gin.Context) {
+
+	// ambil parameternya terlebih dahulu
+	id := c.Param("id")
+
+	// Inisialisasi usernya
+	var user models.User
+
+	// cari user berdasarkan ID nya
+	if err := database.DB.First(&user, id).Error; err != nil {
+		c.JSON(http.StatusNotFound, structs.ErrorResponse{
+			Success: false,
+			Message: "User Not Found",
+			Errors:  helpers.TranslateErrorMessage(err),
+		})
+		return
+	}
+
+	// Hapus user dari database
+	if err := database.DB.Delete(&user).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, structs.ErrorResponse{
+			Success: false,
+			Message: "Failed to delete user",
+			Errors:  helpers.TranslateErrorMessage(err),
+		})
+		return
+	}
+
+	// kirimkan response sukses jika berhasil di delete
+	c.JSON(http.StatusOK, structs.SuccessResponse{
+		Success: true,
+		Message: "User deleted successfully",
+	})
+}
